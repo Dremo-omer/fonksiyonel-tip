@@ -1,0 +1,43 @@
+Anatomy models in this folder (*.glb)
+=====================================
+
+All meshes in this folder are derived from BodyParts3D.
+
+  BodyParts3D, (c) The Database Center for Life Science licensed under CC Attribution-Share Alike 2.1 Japan
+  (BodyParts3D, Copyright(c) 2008 Life Science Integrated Database Center, licensed under CC Display-Inheritance 2.1 Japan)
+
+  License:  Creative Commons Attribution-ShareAlike 2.1 Japan (CC BY-SA 2.1 JP)
+            https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en
+            https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+  Paper:    Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K.
+            BodyParts3D: 3D structure database for anatomical concepts.
+            Nucleic Acids Res. 2009;37(Database issue):D782-5. https://doi.org/10.1093/nar/gkn613
+  Archive DOI: https://doi.org/10.18908/lsdba.nbdc00837-000
+
+Sources actually used
+---------------------
+1. BodyParts3D version 4.0, "partof" OBJ set (partof_BP3D_4.0_obj_99.zip), official archive:
+   https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/
+   Used for: skin, brain parts (cerebral hemispheres, cerebellum, brainstem, hypothalamus,
+   pituitary gland, ventricles), hyoid bone, esophagus, coronary arteries and veins, aorta,
+   pulmonary trunk, superior/inferior vena cava, liver segments, hepatic portal vein, hepatic
+   veins, hepatic arteries, bile ducts, gallbladder, stomach, duodenum, jejunum, ileum, colon,
+   rectum, pancreas, kidneys, adrenal glands, ureters, urinary bladder, renal arteries,
+   abdominal aorta.
+2. BodyParts3D version 3.0 (20110915) STL conversion published in the GitHub repository
+   https://github.com/Kevin-Mattheus-Moerman/BodyParts3D (same CC BY-SA 2.1 JP license for the
+   model content). Used for parts missing from 4.0: wall of heart (myocardium), lung lobes,
+   thyroid cartilage, trachea. These were shifted 10 mm down to match the 4.0 coordinate frame.
+
+Changes made (derivative work, shared under the same license CC BY-SA 2.1 JP)
+-----------------------------------------------------------------------------
+- Parts merged per organ, decimated (quadric simplification), lightly smoothed (Taubin),
+  liver segments re-meshed into one surface (voxel + marching cubes).
+- Converted from millimetres (z-up) to a shared y-up body frame about 1.8 units tall,
+  feet at y = -0.9, so all organs sit in their real positions inside the skin.
+- Exported as glTF binary (.glb) with named meshes.
+
+Not from BodyParts3D (procedural, made in code in the scene files): thyroid gland, uterus,
+fallopian tubes and ovaries (the BodyParts3D source body is male and has no thyroid gland mesh),
+plus all schematic/microscopic elements (follicles, lobules, molecules, signal paths).
+In scenes/body.js the external genital region of the source skin is faded out in the shader.
