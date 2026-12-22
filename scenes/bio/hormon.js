@@ -1,0 +1,47 @@
+FM_PATHWAY('steroid', {
+  title: 'Steroid hormonlar: kolesterolden kortizole ve östrojene', sub: '11 basamak · böbreküstü bezi, over, testis, yağ dokusu', scale: 0.215,
+  lessons: { 'm10-l6': 1, 'm09-l3': 13 },
+  intro: 'Bütün steroid hormonlar kolesterolden başlar ve aynı dört halkalı iskeleti taşır; farkı birkaç atom yaratır. Üst sıra başlangıç, orta sıra ara basamaklar, alt sıra bitmiş hormonlardır.',
+  nodes: {
+    cho: ['chol', 'Kolesterol', -11, 5], pre: ['preg', 'Pregnenolon', -5.5, 5], dhe: ['dhea', 'DHEA', 5.5, 5], dht: ['dht', 'DHT', 11, 5],
+    pro: ['prog', 'Progesteron', -5.5, 0], ohp: ['ohp17', '17-OH-progesteron', 0, 0], and: ['andro', 'Androstenedion', 5.5, 0], tes: ['testo', 'Testosteron', 11, 0],
+    ald: ['aldo', 'Aldosteron', -5.5, -5], cor: ['cortisol', 'Kortizol', 0, -5], con: ['cortisone', 'Kortizon', 5.5, -5], e2: ['e2', 'Östradiol', 11, -5]
+  },
+  steps: [
+    { f: 'cho', t: 'pre', n: 'İlk ve belirleyici kesim', e: 'StAR ve CYP11A1 (yan zincir kesen enzim)', lim: 1, co: ['Hem demiri'], inn: ['NADPH', 'O₂'], x: 'StAR proteini kolesterolü mitokondriye alır, CYP11A1 yan zinciri keser. Hızı ACTH ve LH belirler.', k: 'Bu basamak her hücrede **yereldir**: korteksin her tabakası kendi pregnenolonunu yapar. Ortak bir “havuz” olmadığından “pregnenolon çalınması” anatomik olarak desteklenmez.' },
+    { f: 'pre', t: 'pro', n: 'Progesteron', e: '3β-hidroksisteroid dehidrogenaz (3β-HSD)', co: ['B3 (NAD⁺)'], x: 'OH grubu ketona döner, çift bağ yer değiştirir.', k: 'Yumurtlama sonrası korpus luteumun ana işi budur; luteal progesteron, yumurtlamanın geriye dönük kanıtıdır.' },
+    { f: 'pro', t: 'ohp', n: '17-OH-progesteron', e: 'CYP17A1 (17α-hidroksilaz)', co: ['Hem demiri'], inn: ['NADPH', 'O₂'], inh: ['Abirateron', 'Ketokonazol'], x: 'On yedinci karbona OH eklenir; kortizol yoluna girilir.', k: 'PKOS düşünülen hastada sabah, erken foliküler fazda **17-OHP** bakılır: 2 ng/mL üstü klasik olmayan konjenital adrenal hiperplazi için ACTH testi gerektirir.' },
+    { f: 'ohp', t: 'cor', n: 'Kortizol', e: 'CYP21A2, ardından CYP11B1', co: ['Hem demiri'], inn: ['NADPH', 'O₂'], inh: ['Metirapon', 'Ozilodrostat'], x: 'İki OH daha eklenir. Ara ürün (11-deoksikortizol) burada atlanmıştır.', k: 'CYP21A2 eksikliği konjenital adrenal hiperplazinin en sık nedenidir: kortizol düşer, öncüller androjene akar.' },
+    { f: 'cor', t: 'con', n: 'Böbrekte kortizolü kapatma', e: '11β-hidroksisteroid dehidrogenaz tip 2', co: ['B3 (NAD⁺)'], inh: ['Meyan kökü (glisirretinik asit)'], x: 'Kortizol etkisiz kortizona çevrilir; böylece böbrekteki aldosteron reseptörü korunur. Karaciğer ve yağda tip 1 enzim tersini yapar.', k: '**Meyan kökü** bu enzimi durdurur: hipertansiyon, hipokalemi, ödem; renin ve aldosteron düşüktür. Dirençli hipertansiyonda meyan şerbetini, çayını ve “mide” karışımlarını sorun.' },
+    { f: 'pro', t: 'ald', n: 'Aldosteron', e: 'CYP21A2, ardından aldosteron sentaz (CYP11B2)', co: ['Hem demiri'], inn: ['NADPH', 'O₂'], x: 'Yalnızca en dış tabakada (zona glomeruloza) yapılır. Başlıca uyaranlar anjiyotensin II ve potasyumdur, ACTH değil.', k: 'Hipofiz kaynaklı yetmezlikte aldosteron korunur; bu nedenle potasyum yüksekliği ve tuz açlığı **birincil** adrenal yetmezliği düşündürür.' },
+    { f: 'pre', t: 'dhe', n: 'DHEA', e: 'CYP17A1 (17,20-liyaz)', co: ['Hem demiri'], inn: ['NADPH', 'O₂'], x: '17-hidroksilasyondan sonra iki karbon daha kopar; 19 karbonlu androjenler başlar.', k: 'DHEA-S 20’li yaşlarda tepe yapıp yaşla azalır. Belirgin yüksekliği adrenal kaynağı (nadiren tümör) düşündürür. Genel “gençlik takviyesi” olarak kanıtı yoktur; hormon duyarlı kanserde kaçınılır.' },
+    { f: 'dhe', t: 'and', n: 'Androstenedion', e: '3β-HSD', co: ['B3 (NAD⁺)'], x: 'Androjen ve östrojenin ortak öncülü oluşur.' },
+    { f: 'and', t: 'tes', n: 'Testosteron', e: '17β-hidroksisteroid dehidrogenaz', inn: ['NADPH'], x: 'Keton OH’ye döner. Erkekte neredeyse tümü testiste, kadında yarıya yakını çevre dokuda yapılır.', k: 'PKOS’ta insülin, over teka hücresinde bu yolu besler ve karaciğerde SHBG’yi düşürür: serbest testosteron artar. İnsülin direncini azaltmak bu yüzden androjeni de düşürür.' },
+    { f: 'tes', t: 'e2', n: 'Östrojen: aromatizasyon', e: 'Aromataz (CYP19A1)', lim: 1, co: ['Hem demiri'], inn: ['NADPH', 'O₂'], inh: ['Letrozol', 'Anastrozol'], x: 'İlk halka “aromatik” hâle gelir ve bir karbon kopar. Östrojeni androjenden ayıran tek yapısal fark budur.', k: 'Menopozdan sonra ana kaynak **yağ dokusudur**: obezite meme ve endometriyum kanseri riskini kısmen buradan artırır. Aromataz inhibitörü alan hastada kemik kaybı ve eklem ağrısı izlenir.' },
+    { f: 'tes', t: 'dht', n: 'DHT', e: '5α-redüktaz', lim: 1, inn: ['NADPH'], inh: ['Finasterid', 'Dutasterid'], x: 'Çift bağ doyurulur; reseptöre daha sıkı bağlanan DHT oluşur ve artık östrojene dönemez.', k: 'Finasterid ve dutasterid PSA’yı yaklaşık yarıya indirir; ölçülen değer ikiyle çarpılarak yorumlanır.' }
+  ]
+});
+FM_PATHWAY('tiroid', {
+  title: 'Tiroid hormonu: tirozin ve iyottan T3’e', sub: '4 basamak · tiroid ve hedef dokular', scale: 0.33,
+  lessons: { 'm10-l1': 6 },
+  intro: 'Mor büyük toplar **iyottur**: T4’te dört, T3’te üç iyot vardır. Hangi iyodun koptuğu, hormonun etkin T3 mü yoksa etkisiz ters T3 mü olacağını belirler. Demir ve selenyumun yerini de burada görürsünüz.',
+  nodes: { tyr: ['tyr', 'Tirozin', -12.2, 0], dit: ['dit', 'Diiyodotirozin', -4.2, 0], t4: ['t4', 'T4', 3, 0], t3: ['t3', 'T3 (etkin)', 9.6, 3.4], rt3: ['rt3', 'Ters T3 (etkisiz)', 9.6, -3.4] },
+  steps: [
+    { f: 'tyr', t: 'dit', n: 'İyotlama', e: 'Tiroid peroksidaz (TPO)', co: ['Hem demiri'], inn: ['İyot ×2', 'H₂O₂'], inh: ['Metimazol', 'PTU'], x: 'Tiroglobulin üzerindeki tirozinlere birer birer iyot takılır. TPO **hemli** bir enzimdir.', k: 'Demir eksikliği TPO’yu zayıflatabilir; iyotla düzelmeyen guatrda ferritine bakılır. Hashimoto’daki anti-TPO antikorunun hedefi bu enzimdir. Aşırı iyot (yosun, kelp) hem hipo hem hipertiroidiyi tetikleyebilir.' },
+    { f: 'dit', t: 't4', n: 'İki halka birleşir', e: 'Tiroid peroksidaz (eşleştirme)', lim: 1, co: ['Hem demiri'], inn: ['İkinci DIT'], x: 'İki diiyodotirozin birleşir: 2 + 2 = 4 iyot, yani T4. Bezden çıkan hormonun yaklaşık %80’den fazlası T4’tür.', k: 'Bezde haftalarca yetecek depo vardır; antitiroid ilaç bu yüzden 3–6 haftada etki eder.' },
+    { f: 't4', t: 't3', n: 'Etkinleştirme', e: 'Deiyodinaz tip 1 ve 2', lim: 1, co: ['Selenyum'], out: ['İyot'], inh: ['Amiodaron', 'PTU'], x: '**Dış halkadan** bir iyot kopar. T3’ün yaklaşık %80’i bezde değil, karaciğer, böbrek, kas ve beyinde böyle oluşur.', k: 'Selenyum enzimin etkin merkezindedir; ancak ağır eksiklik dışında selenyum vermek T3’ü yükseltmez. Günde 200 µg uzun süre alımda diyabet riski sinyali vardır (NPC çalışması).' },
+    { f: 't4', t: 'rt3', n: 'Etkisizleştirme', e: 'Deiyodinaz tip 3', co: ['Selenyum'], out: ['İyot'], x: '**İç halkadan** bir iyot koparsa reseptöre bağlanmayan ters T3 oluşur.', k: 'Açlık, ağır hastalık ve yüksek kortizolde bu kol artar: vücut enerji tasarrufu yapar. Ters T3 ölçüp T3 vermek hasta ötiroid tablosunda sağkalımı iyileştirmemiştir.' }
+  ]
+});
+FM_PATHWAY('vitd', {
+  title: 'D vitamini: deriden etkin hormona', sub: '4 basamak · deri, karaciğer, böbrek', scale: 0.235,
+  lessons: { 'm03-l2': 2 },
+  intro: 'D vitamini bir vitaminden çok hormon öncülüdür. Etkinleşmesi için iki ayrı organda iki **OH** takılır (kırmızı atomlar). Laboratuvarda ölçtüğünüz 25(OH)D, ortadaki depo biçimidir.',
+  nodes: { dhc: ['dhc7', '7-dehidrokolesterol', -10.4, 0], d3: ['d3', 'D3 (kolekalsiferol)', -3.6, 0], o25: ['ohd25', '25(OH)D: ölçülen depo', 3.2, 0], act: ['ohd125', '1,25(OH)₂D: etkin', 10, 3.2], ina: ['ohd2425', '24,25(OH)₂D: atılacak', 10, -3.2] },
+  steps: [
+    { f: 'dhc', t: 'd3', n: 'Güneş bir halkayı açar', e: 'UVB ışığı (enzim yok) ve vücut ısısı', inh: ['Cam', 'Koyu ten', 'İleri yaş'], x: 'Kolesterol öncülünün ikinci halkası ışıkla açılır. Fazla güneş D3’ü parçaladığı için güneşten zehirlenme olmaz.', k: 'UVB camdan geçmez. Yetmiş yaşında derideki öncül belirgin azalmıştır; Türkiye’de kasım–mart arasında üretim çok düşüktür.' },
+    { f: 'd3', t: 'o25', n: 'Karaciğer: ilk OH', e: 'CYP2R1 (25-hidroksilaz)', co: ['Hem demiri', 'Magnezyum'], x: 'Pek düzenlenmeyen bir basamaktır; ne kadar D3 gelirse o kadar 25(OH)D oluşur.', k: 'Obezitede D3 yağ dokusuna dağılır ve etkinlik azalır: aynı düzey için 2–3 kat doz gerekebilir. Düzey ancak yaklaşık **3 ayda** dengeye gelir; daha erken ölçüm yanıltır.' },
+    { f: 'o25', t: 'act', n: 'Böbrek: ikinci OH', e: 'CYP27B1 (1α-hidroksilaz)', lim: 1, co: ['Hem demiri', 'Magnezyum'], inn: ['PTH uyarır'], inh: ['FGF23', 'Böbrek yetmezliği'], x: 'Etkin hormon kalsitriol oluşur; bağırsaktan kalsiyum ve fosfor emilimini açar.', k: 'Ağır magnezyum eksikliğinde PTH salınamaz ve D’ye yanıt bozulur: **dirençli hipokalsemide magnezyuma bakın**. Sarkoidoz ve bazı lenfomalarda makrofajlar bu enzimi denetimsiz çalıştırır; düşük 25(OH)D varken D vermek hiperkalsemi yapabilir.' },
+    { f: 'o25', t: 'ina', n: 'Fren: yıkım', e: 'CYP24A1 (24-hidroksilaz)', co: ['Hem demiri'], x: 'OH 24. karbona takılırsa molekül atılmak üzere işaretlenir. Kalsitriol kendi yıkımını artırarak denge sağlar.', k: 'Fenitoin, karbamazepin, fenobarbital ve rifampisin D vitamini yıkımını hızlandırır. CYP24A1 bozukluğu olanlarda sıradan dozlar bile hiperkalsemi ve böbrek taşı yapabilir.' }
+  ]
+});

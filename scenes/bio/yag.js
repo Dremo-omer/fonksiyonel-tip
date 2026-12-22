@@ -1,0 +1,19 @@
+FM_PATHWAY('eiko', {
+  title: 'Omega-6 ve omega-3: alevlenme ve sönme', sub: '8 basamak · hücre zarı', scale: 0.23,
+  lessons: { 'm06-l3': 3, 'm03-l1': 11 },
+  intro: 'Üst sıra omega-6, alt sıra omega-3 yoludur. İki aile **aynı enzimler için yarışır**. Omega-6’dan prostaglandin, tromboksan ve lökotrien; omega-3’ten daha zayıf uyaranlar ve inflamasyonu **sonlandıran** rezolvinler yapılır. Ağrı kesicilerin nereyi kapattığını da burada görürsünüz.',
+  nodes: {
+    la: ['la', 'Linoleik asit (ω-6)', -11, 4.6], aa: ['aa', 'Araşidonik asit', -4, 4.6], pgh: ['pgh2', 'PGH₂', 2.8, 4.6], pge: ['pge2', 'PGE₂', 9.6, 6.8], txa: ['txa2', 'Tromboksan A₂', 9.6, 2.2], ltb: ['ltb4', 'Lökotrien B₄', 2.8, 0],
+    ala: ['ala', 'α-linolenik asit (ω-3)', -11, -5], epa: ['epa', 'EPA', -4, -5], dha: ['dha', 'DHA', 2.8, -5], rvd: ['rvd1', 'Rezolvin D1', 9.6, -5]
+  },
+  steps: [
+    { f: 'la', t: 'aa', n: 'Omega-6 uzar', e: 'Δ6 ve Δ5 desatüraz, elongaz', lim: 1, co: ['Demir', 'B2, B3, B5'], x: 'Zincir uzar ve çift bağlar artar. Enzimler çoklu basamaklıdır; burada başı ve sonu gösterilir.', k: 'Linoleik asidi artırmak dokudaki araşidonik asidi belirgin yükseltmez; meta-analizlerde yüksek linoleik asit alımı daha düşük koroner riskle ilişkilidir. Sorun omega-6’yı kesmek değil, omega-3’ü eklemektir.' },
+    { f: 'aa', t: 'pgh', n: 'COX basamağı', e: 'Siklooksijenaz (COX-1 ve COX-2)', lim: 1, co: ['Hem demiri'], inn: ['O₂ ×2'], inh: ['Aspirin', 'İbuprofen', 'Selekoksib'], x: 'Araşidonik asit zardan fosfolipaz A₂ ile ayrılır, COX ona iki oksijen ekler ve halka kapatır.', k: 'Kortikosteroid bir üst basamağı (fosfolipaz) baskılar. Aspirin COX’u **kalıcı**, ibuprofen geçici kapatır; ibuprofen aspirinden önce alınırsa aspirinin yerini tutup kalp korumasını azaltabilir.' },
+    { f: 'pgh', t: 'pge', n: 'Ağrı, ateş, mide koruması', e: 'PGE sentaz', co: ['Glutatyon'], x: 'PGE₂ ağrı duyarlılığını ve ateşi artırır; aynı zamanda mide mukozasını ve böbrek kan akımını korur.', k: 'NSAİİ’nin hem yararı hem zararı aynı moleküldendir: ağrı azalır, mide ülseri ve böbrek hasarı riski artar.' },
+    { f: 'pgh', t: 'txa', n: 'Trombosit kümelenmesi', e: 'Tromboksan sentaz', co: ['Hem demiri'], x: 'Trombositte yapılır; damarı daraltır, pıhtıyı büyütür.', k: 'Trombositin çekirdeği yoktur; aspirinle kapanan COX-1 yenilenemez. Etki trombosit ömrü kadar, 7–10 gün sürer.' },
+    { f: 'aa', t: 'ltb', n: 'Nötrofil çağrısı', e: '5-lipoksijenaz (5-LOX)', co: ['Demir', 'Kalsiyum'], inn: ['O₂'], inh: ['Zileuton'], x: 'Lökotrienler nötrofil çeker, bronşu daraltır.', k: 'COX kapanınca araşidonik asit buraya kayabilir: **aspirin/NSAİİ ile kötüleşen astımın** mekanizmasıdır. Montelukast lökotrien reseptörünü kapatır.' },
+    { f: 'ala', t: 'epa', n: 'Bitkisel omega-3’ün darboğazı', e: 'Δ6 ve Δ5 desatüraz, elongaz', lim: 1, co: ['Demir', 'B2, B3, B5'], x: 'Omega-6 ile **aynı enzimler** kullanılır; ALA’nın yalnızca küçük bir bölümü (çoğu çalışmada %10’un altı) EPA olur.', k: 'Ceviz ve keten tohumu değerlidir ama EPA/DHA’nın yerini tutmaz. Hiç balık yemeyende kaynak alg yağıdır. Doğurganlık çağındaki kadında dönüşüm, östrojen etkisiyle biraz daha yüksektir.' },
+    { f: 'epa', t: 'dha', n: 'EPA’dan DHA’ya', e: 'Elongaz, Δ6 desatüraz ve peroksizom', x: 'Bu geçiş insanda çok sınırlıdır; DHA’yı hazır almak gerekir.', k: 'DHA beyin ve retina zarının ana omega-3’üdür. Gebelikte haftada 2 porsiyon düşük cıvalı balık (hamsi, sardalya) önerilir; düşük omega-3 alan gebede takviye erken doğumu azaltır.' },
+    { f: 'dha', t: 'rvd', n: 'İnflamasyonu bitiren sinyal', e: '15-LOX ve 5-LOX', co: ['Demir'], inn: ['O₂'], x: 'Üç OH eklenir. Rezolvinler nötrofil akışını durdurur ve makrofajın artıkları temizlemesini sağlar: sönme edilgen değil, **etkin** bir süreçtir.', k: 'Bulguların çoğu hücre ve hayvan çalışmalarındandır; insanda takviyeyle oluşan düzeylerin klinik önemi tartışmalıdır. Kanıt: zayıf–orta.' }
+  ]
+});

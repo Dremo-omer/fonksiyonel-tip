@@ -506,7 +506,7 @@
       if (focused) focusOn(null); // the scene recolours its own materials; give them back first
       if (ctl.setState) try { ctl.setState(id); } catch (e) { console.error(e); }
     };
-    this.resetView = function () { focusOn(null); api.moveCamera(cp, ct, 0.9); };
+    this.resetView = function () { focusOn(null); if (ctl.home) return ctl.home(); api.moveCamera(cp, ct, 0.9); };
     // Toggle list for the panel: [{name, on}] of parts registered with api.part (toggle !== false).
     this.parts = function () { return parts.filter(function (p) { return p.toggle && p.objs.length; }).map(function (p) { return { name: p.name, on: p.on }; }); };
     this.setPart = function (name, on) { var p = parts.find(function (x) { return x.name === name; }); if (p) setPart(p, on); };

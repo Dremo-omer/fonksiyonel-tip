@@ -96,25 +96,41 @@ function panel(id, state, caption, opts) {
   return '<div class="sp" data-scene="' + esc(id) + '" data-state="' + esc(cur.id || '') + '">' +
     '<div class="cv"></div><div class="bar">' +
     '<div class="ttl"><span>' + esc(d.title || '') + '</span><button type="button" data-reset>Görünümü sıfırla</button></div>' +
-    (sts.length > 1 ? '<div class="sts" role="group" aria-label="Model durumu">' + sts.map(s =>
+    (d.player ? '<div class="pl"><button type="button" data-step="-1" aria-label="Önceki adım">‹ Önceki</button><b class="pn-t" aria-live="polite">' + stepName(d, cur) + '</b><button type="button" class="nx" data-step="1">Sonraki ›</button></div>' : '') +
+    (sts.length > 1 ? '<div class="sts' + (d.player ? ' nums' : '') + '" role="group" aria-label="' + (d.player ? 'Adımlar' : 'Model durumu') + '">' + sts.map(s =>
       '<button type="button" data-st="' + esc(s.id) + '" aria-pressed="' + (s.id === cur.id) + '">' + esc(s.label) + '</button>').join('') + '</div>' : '') +
-    '<p class="info">' + md(cur.info || '') + '</p>' +
+    '<div class="info">' + infoHTML(cur) + '</div>' +
+    (d.player ? '<p class="leg"><i style="background:#8b999f"></i>karbon <i style="background:#e23b30"></i>oksijen <i style="background:#3f74f2"></i>azot <i style="background:#f2c530"></i>kükürt <i style="background:#f2832a"></i>fosfor <i class="r"></i>değişen atom <i style="background:#43b97c"></i>vitamin/mineral <i style="background:#e8a23c"></i>hız kısıtlayıcı enzim <i style="background:#8c7bea"></i>diğer enzim</p>' : '') +
     '<div class="tg" role="group" aria-label="Parçaları göster veya gizle" hidden></div>' +
     '<p class="hint">Bir etikete dokunun: o parçaya yaklaşır ve vurgular. Tek parmak veya sol tıkla döndürün; iki parmakla sıkıştırarak ya da tekerlekle yakınlaştırın; iki parmakla sürükleyerek veya sağ tıkla sürükleyerek kaydırın.</p>' +
     '</div></div>' + (caption ? '<p class="cap">' + md(caption) + '</p>' : '');
 }
+// Steps of a biochemistry pathway: name above, details as labelled rows.
+const stepName = (d, s) => { const i = d.states.indexOf(s); return i > 0 ? 'Adım ' + i + ' / ' + (d.states.length - 1) + ': ' + esc(s.name || '') : 'Genel bakış'; };
+const infoHTML = s => '<p>' + md(s && s.info || '') + '</p>' + (s && s.rows ? '<dl>' + s.rows.map(r => '<div' + (r[0] === 'Klinikte' ? ' class="kl"' : '') + '><dt>' + esc(r[0]) + '</dt><dd>' + md(r[1]) + '</dd></div>').join('') + '</dl>' : '');
+let lazyIO = null;
 function mountStages() {
-  app.querySelectorAll('[data-scene]').forEach(el => {
+  if (lazyIO) lazyIO.disconnect();
+  // Biochemistry panels start only when they come near the screen, so a lesson never opens several 3D views at once.
+  lazyIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { lazyIO.unobserve(e.target); mountStage(e.target); } }), { rootMargin: '300px' }) : null;
+  app.querySelectorAll('[data-scene]').forEach(el => { if (lazyIO && SC[el.dataset.scene] && SC[el.dataset.scene].player) lazyIO.observe(el); else mountStage(el); });
+}
+function mountStage(el) {
     const id = el.dataset.scene, d = SC[id];
     const st = new window.FM_Stage(el.querySelector('.cv'), id);
     stages.push(st);
     if (st.ok && el.dataset.state && d.states && d.states[0] && el.dataset.state !== d.states[0].id) st.setState(el.dataset.state);
-    el.querySelectorAll('[data-st]').forEach(b => b.onclick = () => {
-      st.setState(b.dataset.st);
-      el.querySelectorAll('[data-st]').forEach(x => x.setAttribute('aria-pressed', x === b));
-      const s = d.states.find(x => x.id === b.dataset.st);
-      el.querySelector('.info').innerHTML = md(s && s.info || '');
-    });
+    const go = sid => {
+      st.setState(sid); el.dataset.state = sid;
+      el.querySelectorAll('[data-st]').forEach(x => x.setAttribute('aria-pressed', x.dataset.st === sid));
+      const s = d.states.find(x => x.id === sid);
+      el.querySelector('.info').innerHTML = infoHTML(s);
+      if (d.player) { el.querySelector('.pn-t').innerHTML = stepName(d, s); ends(); }
+    };
+    const ends = () => el.querySelectorAll('[data-step]').forEach(b => { const j = d.states.findIndex(x => x.id === el.dataset.state) + +b.dataset.step; b.disabled = j < 0 || j >= d.states.length; });
+    el.querySelectorAll('[data-st]').forEach(b => b.onclick = () => go(b.dataset.st));
+    el.querySelectorAll('[data-step]').forEach(b => b.onclick = () => go(d.states[d.states.findIndex(x => x.id === el.dataset.state) + +b.dataset.step].id));
+    if (d.player) ends();
     const r = el.querySelector('[data-reset]'); if (r) r.onclick = () => st.resetView && st.resetView();
     const tg = el.querySelector('.tg');
     if (st.ok && tg) st.onParts = list => {
@@ -126,7 +142,49 @@ function mountStages() {
         st.setPart(b.dataset.part, on); b.setAttribute('aria-pressed', on);
       });
     };
-  });
+}
+
+/* 3D biochemistry (scenes/bio/*.js): shown inside the matching lessons and together on #biyokimya. */
+const PATHS = window.FM_PATHS || [];
+const bioAt = (l, n, last) => PATHS.filter(p => { const at = p.lessons && p.lessons[l.id]; return at === n || (last && at > n); }).map(p =>
+  '<div class="blk-scene bio"><h3>3B biyokimya: ' + esc(p.title) + '</h3>' + panel(p.id, 'all', 'Adım adım ilerlemek için “Sonraki” düğmesini kullanın.') + '</div>').join('');
+function bioView(id) {
+  const p = PATHS.find(x => x.id === id) || PATHS[0], ls = LESSONS.filter(x => p.lessons && p.lessons[x.l.id] != null);
+  const sup = arr(window.FM_SUPPS).filter(s => arr(s.path).indexOf(p.id) >= 0);
+  return '<section class="band dark"><div class="in"><h1>3B biyokimya</h1><p style="color:#cfe7e6">Vücudun ana kimyasal yolları, gerçek molekül yapılarıyla ve adım adım. Her adımda hangi enzimin çalıştığını, hangi vitamin ve mineralin gerektiğini, neyin engellediğini ve klinikteki karşılığını görürsünüz.</p>' +
+    '<div class="bpick" role="group" aria-label="Yol seçin">' + PATHS.map(x => '<a href="#biyokimya-' + esc(x.id) + '"' + (x === p ? ' aria-current="true"' : '') + '><b>' + esc(x.title) + '</b><small>' + esc(x.sub || '') + '</small></a>').join('') + '</div>' +
+    '<div class="biobig" id="biobig">' + panel(p.id, 'all', '') + '</div></div></section>' +
+    '<section class="band"><div class="in two"><div><h2>Bu yolda adım adım</h2><ol class="steps">' + p.steps.map(s => '<li><div><b>' + esc(s.n) + '</b>' + (arr(s.co).length ? 'Yardımcılar: ' + esc(s.co.join(', ')) : '') + '</div></li>').join('') + '</ol></div>' +
+    '<div>' + (ls.length ? '<h2>İlgili dersler</h2><ul class="lessons">' + ls.map(x => '<li><a href="#' + esc(x.l.id) + '"><span class="tick">' + x.m.no + '</span><span><b>' + esc(x.l.title) + '</b></span><span aria-hidden="true">›</span></a></li>').join('') + '</ul>' : '') +
+    (sup.length ? '<h2 style="margin-top:28px">Bu yolla ilgili takviyeler</h2><p>' + sup.map(s => '<a class="pill" href="#takviye-' + esc(s.id) + '">' + esc(s.n) + '</a>').join(' ') + '</p>' : '') + '</div></div></section>';
+}
+
+/* Takviye rehberi (content/supps.js): searchable reference; reasoning is taught in Modül 14. */
+const SUPPS = arr(window.FM_SUPPS);
+const EV = { g: ['Güçlü', 'eg'], o: ['Orta', 'eo'], z: ['Zayıf', 'ez'], t: ['Tartışmalı', 'ez'], y: ['Yararsız', 'ey'] };
+const evTag = k => '<span class="ev ' + EV[k][1] + '">' + EV[k][0] + '</span>';
+function supCard(s, open) {
+  const row = (t, v, c) => v && v.length ? '<div' + (c ? ' class="' + c + '"' : '') + '><dt>' + t + '</dt><dd>' + (Array.isArray(v) ? '<ul>' + v.map(x => '<li>' + md(x) + '</li>').join('') + '</ul>' : md(v)) + '</dd></div>' : '';
+  return '<details class="sup" id="sup-' + esc(s.id) + '" data-c="' + esc(s.cat) + '" data-e="' + s.use.map(u => u[1]).join('') + '" data-s="' + esc((s.n + ' ' + (s.aka || '') + ' ' + s.use.map(u => u[0]).join(' ') + ' ' + arr(s.inter).join(' ')).toLocaleLowerCase('tr')) + '"' + (open ? ' open' : '') + '>' +
+    '<summary><b>' + esc(s.n) + '</b><small>' + md(s.one) + '</small></summary><dl>' +
+    '<div><dt>Nerede işe yarar?</dt><dd><ul class="evl">' + s.use.map(u => '<li>' + evTag(u[1]) + ' ' + md(u[0]) + '</li>').join('') + '</ul></dd></div>' +
+    row('Biçim', s.form) + row('Çalışılan doz', s.dose) + row('Nasıl alınır', s.how) + row('Üst sınır', s.ul) + row('Kime verilmez / dikkat', s.avoid, 'kl') + row('Etkileşim', s.inter, 'kl') + row('İzlem', s.mon) + '</dl>' +
+    (s.pearl ? '<p class="rp"><b>Hap bilgi:</b> ' + md(s.pearl) + '</p>' : '') +
+    (arr(s.path).length ? '<p class="rl"><b>3B biyokimya:</b> ' + s.path.map(id => { const p = PATHS.find(x => x.id === id); return p ? '<a href="#biyokimya-' + id + '">' + esc(p.title) + '</a>' : ''; }).filter(Boolean).join(' · ') + '</p>' : '') + '</details>';
+}
+function supView(id) {
+  const cats = SUPPS.map(s => s.cat).filter((c, i, a) => a.indexOf(c) === i);
+  return '<section class="band dark"><div class="in"><h1>Takviye rehberi</h1><p style="color:#cfe7e6">' + SUPPS.length + ' takviye için tek bakışta: kanıtı olan kullanım, biçim, doz, alım zamanı, etkileşim ve izlem. Dozlar erişkin içindir ve literatürde çalışılan aralıklardır; hastaya göre doğrulanır. Karar sırası için <a href="#m14" style="color:inherit">Modül 14</a>’e bakın.</p></div></section>' +
+    '<section class="band"><div class="in prose supw"><div class="filters"><label class="f grow">Ara <input type="search" id="sq" placeholder="Takviye, yakınma veya ilaç: örneğin varfarin, uyku, migren"></label>' +
+    '<label class="f">Tür <select id="sc"><option value="">Hepsi</option>' + cats.map(c => '<option>' + esc(c) + '</option>').join('') + '</select></label>' +
+    '<label class="f">Kanıt <select id="se"><option value="">Hepsi</option><option value="g">Güçlü kanıtlı kullanımı olanlar</option><option value="go">Güçlü veya orta</option></select></label></div>' +
+    '<p class="cap" id="sn" aria-live="polite"></p>' + SUPPS.map(s => supCard(s, s.id === id)).join('') + '</div></section>';
+}
+function bindSup(id) {
+  const q = document.getElementById('sq'), c = document.getElementById('sc'), e = document.getElementById('se');
+  const f = () => { const v = q.value.toLocaleLowerCase('tr').trim(); let n = 0; app.querySelectorAll('.sup').forEach(d => { const ok = (!v || d.dataset.s.includes(v)) && (!c.value || d.dataset.c === c.value) && (!e.value || [...e.value].some(x => d.dataset.e.includes(x))); d.hidden = !ok; n += ok; }); document.getElementById('sn').textContent = n ? n + ' takviye gösteriliyor.' : 'Eşleşen takviye yok. Başka bir kelime deneyin.'; };
+  q.oninput = c.onchange = e.onchange = f; f();
+  const t = id && document.getElementById('sup-' + id); if (t) t.scrollIntoView();
 }
 
 /* blocks */
@@ -186,6 +244,8 @@ function home() {
       ['Test ve tekrar', 'Ders sonu testini çözün; hafta sonu “Tekrar” bölümünde karışık sorularla bilginizi tazeleyin.'],
       ['Hasta profilleri', 'Her modülde farklı yaş, cinsiyet ve ilaç profilinde 8 hasta: önce kendi öncelik sıranızı kurun, sonra uzman yaklaşımıyla karşılaştırın.'],
       ['Hap bilgiler', 'Günde 10 kart: “Biliyordum” dediklerinizi seyrek, “Tekrar göster” dediklerinizi sık görürsünüz.'],
+      ['3B biyokimya', 'Krebs döngüsünden steroid hormonlara 11 yolu “3B biyokimya” sayfasında molekül molekül, adım adım izleyin.'],
+      ['Takviye rehberi', 'Doz, biçim, etkileşim ve kanıt için “Takviyeler” sayfasında arayın; karar mantığı Modül 14’te.'],
       ['Vaka', 'Her modülün kapsamlı vakasını kendi cevabınızı yazdıktan sonra örnek cevapla karşılaştırın.']
     ].map(r => '<li><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></li>').join('') + '</ul></div>' +
     '<div><h2>Bu kurs ne değildir?</h2><div class="notice"><p>Fonksiyonel tıp; iyi kanıtlanmış yaşam tarzı tıbbı ile kanıtı zayıf veya tartışmalı uygulamaları bir arada barındırır. Bu programda her konunun <b>kanıt düzeyi</b> açıkça belirtilir; böylece neyin bilimsel olarak sağlam, neyin pazarlama olduğunu ayırt etmeyi de öğrenirsiniz.</p>' +
@@ -347,7 +407,7 @@ function lessonView(idx) {
     '<p class="hl-tip">İpucu: Metinde bir bölümü seçin, çıkan renklerden birine dokunarak vurgulayın. Vurgularınız “Notlarım” sayfasında da toplanır.</p></div></section>' +
     '<section class="band"><div class="in lesson' + (has3d ? ' has3d' : '') + '">' +
     (has3d ? '<aside>' + panel(l.scene, l.sceneState, l.sceneCaption) + '</aside>' : '') +
-    '<article class="prose" id="lessonText">' + (l.blocks || []).map((b, n) => block(b, n)).join('') +
+    '<article class="prose" id="lessonText">' + (l.blocks || []).map((b, n, a) => block(b, n) + bioAt(l, n, n === a.length - 1)).join('') +
     (arr(l.pearls).length ? '<div class="kp pearls"><b data-k="pr">Hap bilgiler</b><ul>' + l.pearls.map((k, j) => '<li data-k="pr-' + j + '">' + md(k) + '</li>').join('') + '</ul></div>'
       : l.keyPoints && l.keyPoints.length ? '<div class="kp"><b data-k="kp">Akılda kalacaklar</b><ul>' + l.keyPoints.map((k, j) => '<li data-k="kp-' + j + '">' + md(k) + '</li>').join('') + '</ul></div>' : '') +
     lessonRefs(m, l) +
@@ -843,6 +903,7 @@ function route(force) {
   HL.unmount();
   killStages();
   let html, bind = null;
+  const nav2 = k => { const a = document.querySelector('nav.main a[href="#' + k + '"]'); if (a) a.setAttribute('aria-current', 'page'); };
   const li = findLesson(h), mod = MODS.find(m => m.id === h), cm = MODS.find(m => h === m.id + '-vaka' && m.caseStudy);
   document.querySelectorAll('nav.main a').forEach(a => a.removeAttribute('aria-current'));
   const nav = document.querySelector('nav.main a[href="#' + h + '"]'); if (nav) nav.setAttribute('aria-current', 'page');
@@ -852,6 +913,8 @@ function route(force) {
   else if (findProf(h) >= 0) { const pi = findProf(h); html = profView(pi); bind = () => bindProf(pi); }
   else if (h === 'vakalar') { html = casesView(); bind = bindCases; }
   else if (h === 'hap') { html = pearlsView(); bind = bindPearls; }
+  else if (h === 'biyokimya' || h.startsWith('biyokimya-')) { html = bioView(h.slice(10)); nav2('biyokimya'); }
+  else if (h === 'takviyeler' || h.startsWith('takviye-')) { const sid = h.startsWith('takviye-') ? h.slice(8) : ''; html = supView(sid); bind = () => bindSup(sid); nav2('takviyeler'); }
   else if (h === 'kaynaklar') { html = refsView(); bind = bindRefs; }
   else if (h === 'kartlar') { if (!same) fcs = null; html = cardsView(); bind = bindCards; }
   else if (h === 'tekrar') { if (!same) rv = null; html = reviewView(); bind = bindReview; }
@@ -865,7 +928,8 @@ function route(force) {
   if (bind) bind();
   mountStages();
   if (h === 'moduller') { const t = document.getElementById('moduller'); if (t) t.scrollIntoView(); }
-  else if (!same) window.scrollTo(0, 0);
+  else if (h.startsWith('biyokimya-')) document.getElementById('biobig').scrollIntoView();
+  else if (!same && !h.startsWith('takviye-')) window.scrollTo(0, 0);
 }
 addEventListener('hashchange', () => route());
 if (!MODS.length) app.innerHTML = '<section class="band"><div class="in"><p>Ders içerikleri yüklenemedi. Sayfayı yenileyin.</p></div></section>';
