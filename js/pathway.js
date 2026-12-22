@@ -121,7 +121,7 @@
       function one(x, j, n, dir, kind) {
         var geo = kind === 'inh' ? new THREE.OctahedronGeometry(0.24) : new THREE.SphereGeometry(kind === 'co' ? 0.2 : 0.14, 20, 14);
         var m = new THREE.Mesh(geo, api.mat({ co: 0x43b97c, inn: 0x9fc9ee, out: 0xe6eef0, inh: 0xe2483d }[kind], { roughness: 0.4 }));
-        var p = flat ? V(E.mid.x, E.mid.y + dir * ((tall ? (dir > 0 ? 1.8 : 2.3) : 1.25) + j * GAP)) : V(E.mid.x + dir * OFF, E.mid.y + ((n - 1) / 2 - j) * GAP);
+        var p = flat ? V(E.mid.x, E.mid.y + dir * ((tall ? (dir > 0 ? 1.8 : 2.3) : snug ? 1.5 : 1.25) + j * GAP)) : V(E.mid.x + dir * OFF, E.mid.y + ((n - 1) / 2 - j) * GAP);
         m.position.copy(p); g.add(m);
         if ((tall || snug) && x.length > 14) x = x.replace(/ *\(.*\)/, '');
         var txt = kind === 'out' ? '→ ' + x : kind === 'inh' ? '⊣ ' + x : kind === 'inn' ? x + ' →' : x;
